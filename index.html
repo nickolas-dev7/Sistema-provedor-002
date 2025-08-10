@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Controle de Clientes - Provedor Internet (Simples)</title>
+<style>
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f4f8;
+    color: #2c3e50;
+    margin: 0; padding: 0;
+  }
+
+  header {
+    background: #1f3a93;
+    color: white;
+    padding: 20px 30px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 20px 40px;
+  }
+
+  .cards {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    background: white;
+    flex: 1;
+    min-width: 180px;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    text-align: center;
+  }
+
+  .card h2 {
+    font-size: 2.5rem;
+    color: #1f3a93;
+    margin-bottom: 5px;
+  }
+
+  .card p {
+    font-weight: 600;
+    color: #7f8c8d;
+  }
+
+  section.clientes {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+  }
+
+  section.clientes h3 {
+    margin-bottom: 15px;
+    color: #34495e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  button#btnAdd {
+    background: #1f3a93;
+    border: none;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button#btnAdd:hover {
+    background: #163271;
+  }
+
+  .filtro-status {
+    margin-bottom: 15px;
+  }
+
+  select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #ecf0f1;
+    text-align: left;
+  }
+
+  th {
+    background: #1f3a93;
+    color: white;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: #d6e4ff;
+  }
+
+  .status {
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    display: inline-block;
+  }
+
+  .ativo {
+    background-color: #27ae60;
+  }
+
+  .inadimplente {
+    background-color: #c0392b;
+  }
+
+  .cancelado {
+    background-color: #7f8c8d;
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-bg.active {
+    display: flex;
+  }
+
+  .modal {
+    background: white;
+    padding: 20px 30px;
+    border-radius: 8px;
+    width: 320px;
+    box-shadow: 0 2px 15px rgb(0 0 0 / 0.3);
+  }
+
+  .modal h3 {
+    margin-bottom: 15px;
+  }
+
+  .modal label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .modal input, .modal select {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .modal-buttons {
+    text-align: right;
+  }
+
+  .modal-buttons button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  button#btnSalvar {
+    background: #1f3a93;
+    color: white;
+  }
+
+  button#btnCancelar {
+    background: #ccc;
+    margin-right: 10px;
+  }
+
+  button#btnSalvar:hover {
+    background: #163271;
+  }
+
+  button#btnCancelar:hover {
+    background: #999;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  Controle de Clientes - Provedor de Internet (Simples)
+</header>
+
+<main>
+  <div class="cards">
+    <div class="card">
+      <h2 id="totalClientes">7</h2>
+      <p>Clientes Totais</p>
+    </div>
+    <div class="card">
+      <h2 id="clientesAtivos">4</h2>
+      <p>Clientes Ativos</p>
+    </div>
+    <div class="card">
+      <h2 id="clientesInadimplentes">2</h2>
+      <p>Inadimplentes</p>
+    </div>
+    <div class="card">
+      <h2 id="clientesCancelados">1</h2>
+      <p>Cancelados</p>
+    </div>
+  </div>
+
+  <section class="clientes">
+    <h3>
+      Lista de Clientes
+      <button id="btnAdd">Adicionar Cliente</button>
+    </h3>
+
+    <div class="filtro-status">
+      Filtrar por status: 
+      <select id="filtroStatus">
+        <option value="todos">Todos</option>
+        <option value="ativo">Ativo</option>
+        <option value="inadimplente">Inadimplente</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Telefone</th>
+          <th>Plano</th>
+          <th>Valor (R$)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="clientesTabela"></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- Modal adicionar cliente -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>Adicionar Cliente</h3>
+    <form id="formCliente">
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" required />
+
+      <label for="telefone">Telefone</label>
+      <input type="text" id="telefone" required placeholder="(99) 99999-9999" />
+
+      <label for="plano">Plano</label>
+      <select id="plano" required>
+        <option value="">Selecione...</option>
+        <option value="150MB">150MB</option>
+        <option value="300MB">300MB</option>
+        <option value="500MB">500MB</option>
+      </select>
+
+      <label for="valor">Valor (R$)</label>
+      <input type="number" id="valor" step="0.01" min="0" required />
+
+      <label for="status">Status</label>
+      <select id="status" required>
+        <option value="">Selecione...</option>
+        <option value="ativo">Ativo</option>
+        <option value="inadimplente">Inadimplente</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+
+      <div class="modal-buttons">
+        <button type="button" id="btnCancelar">Cancelar</button>
+        <button type="submit" id="btnSalvar">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const clientes = [
+    { nome: "Carlos Silva", telefone: "(91) 99999-1234", plano: "300MB", valor: 99.90, status: "ativo" },
+    { nome: "Maria Oliveira", telefone: "(91) 98888-4321", plano: "500MB", valor: 149.90, status: "inadimplente" },
+    { nome: "João Pereira", telefone: "(91) 97777-5678", plano: "150MB", valor: 79.90, status: "ativo" },
+    { nome: "Ana Souza", telefone: "(91) 96666-8765", plano: "300MB", valor: 99.90, status: "cancelado" },
+    { nome: "Rafael Santos", telefone: "(91) 95555-2345", plano: "500MB", valor: 149.90, status: "ativo" },
+    { nome: "Fernanda Lima", telefone: "(91) 94444-6543", plano: "300MB", valor: 99.90, status: "inadimplente" },
+    { nome: "Paulo Costa", telefone: "(91) 93333-0987", plano: "150MB", valor: 79.90, status: "ativo" },
+  ];
+
+  const tabela = document.getElementById("clientesTabela");
+  const filtroStatus = document.getElementById("filtroStatus");
+  const btnAdd = document.getElementById("btnAdd");
+  const modalBg = document.getElementById("modalBg");
+  const btnCancelar = document.getElementById("btnCancelar");
+  const formCliente = document.getElementById("formCliente");
+
+  // Função para criar linha da tabela
+  function criaLinha(cliente) {
+    const tr = document.createElement("tr");
+
+    const tdNome = document.createElement("td");
+    tdNome.textContent = cliente.nome;
+    tr.appendChild(tdNome);
+
+    const tdTel = document.createElement("td");
+    tdTel.textContent = cliente.telefone;
+    tr.appendChild(tdTel);
+
+    const tdPlano = document.createElement("td");
+    tdPlano.textContent = cliente.plano;
+    tr.appendChild(tdPlano);
+
+    const tdValor = document.createElement("td");
+    tdValor.textContent = cliente.valor.toFixed(2);
+    tr.appendChild(tdValor);
+
+    const tdStatus = document.createElement("td");
+    const spanStatus = document.createElement("span");
+    spanStatus.classList.add("status");
+    if (cliente.status === "ativo") spanStatus.classList.add("ativo");
+    else if (cliente.status === "inadimplente") spanStatus.classList.add("inadimplente");
+    else if (cliente.status === "cancelado") spanStatus.classList.add("cancelado");
+    spanStatus.textContent = cliente.status.charAt(0).toUpperCase() + cliente.status.slice(1);
+    tdStatus.appendChild(spanStatus);
+    tr.appendChild(tdStatus);
+
+    return tr;
+  }
+
+  // Atualiza a tabela com filtro
+  function atualizaTabela() {
+    tabela.innerHTML = "";
+    const filtro = filtroStatus.value;
+    const filtrados = filtro === "todos" ? clientes : clientes.filter(c => c.status === filtro);
+    filtrados.forEach(c => tabela.appendChild(criaLinha(c)));
+    atualizaContadores();
+  }
+
+  // Atualiza os cards de resumo
+  function atualizaContadores() {
+    document.getElementById("totalClientes").textContent = clientes.length;
+    document.getElementById("clientesAtivos").textContent = clientes.filter(c => c.status === "ativo").length;
+    document.getElementById("clientesInadimplentes").textContent = clientes.filter(c => c.status === "inadimplente").length;
+    document.getElementById("clientesCancelados").textContent = clientes.filter(c => c.status === "cancelado").length;
+  }
+
+  filtroStatus.addEventListener("change", atualizaTabela);
+
+  btnAdd.addEventListener("click", () => {
+    modalBg.classList.add("active");
+    formCliente.reset();
+  });
+
+  btnCancelar.addEventListener("click", () => {
+    modalBg.classList.remove("active");
+  });
+
+  formCliente.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    // Pega dados do formulário
+    const novoCliente = {
+      nome: formCliente.nome.value.trim(),
+      telefone: formCliente.telefone.value.trim(),
+      plano: formCliente.plano.value,
+      valor: parseFloat(formCliente.valor.value),
+      status: formCliente.status.value,
+    };
+
+    // Adiciona no array (não persiste ao recarregar)
+    clientes.push(novoCliente);
+
+    atualizaTabela();
+    modalBg.classList.remove("active");
+  });
+
+  // Inicializa a tabela e cards
+  atualizaTabela();
+
+</script>
+
+</body>
+</html>
